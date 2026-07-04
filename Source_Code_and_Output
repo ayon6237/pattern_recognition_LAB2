@@ -1,0 +1,190 @@
+//Source Code 
+
+import numpy as np
+import math
+ 
+# -------------------------------------------------------
+# SECTION 1: DATA
+# -------------------------------------------------------
+ 
+# Final Mathematics marks of 50 students from Section A
+section_a = [
+     8,  9, 10, 11, 12,
+    10, 11, 12, 13, 14,
+    11, 12, 13, 14, 15,
+    12, 13, 14, 15, 16,
+    13, 14, 15, 16, 17,
+    14, 15, 16, 17, 18,
+    15, 16, 17, 18, 19,
+    16, 17, 18, 19, 20,
+    17, 18, 19, 20, 21,
+    18, 19, 20, 21, 22
+]
+ 
+# Final Mathematics marks of 50 students from Section B
+section_b = [
+    15, 16, 17, 18, 19,
+    17, 18, 19, 20, 21,
+    18, 19, 20, 21, 22,
+    19, 20, 21, 22, 23,
+    20, 21, 22, 23, 24,
+    21, 22, 23, 24, 25,
+    22, 23, 24, 25, 26,
+    23, 24, 25, 26, 27,
+    24, 25, 26, 27, 28,
+    25, 26, 27, 28, 29
+]
+ 
+# -------------------------------------------------------
+# SECTION 2: PARAMETERS
+# -------------------------------------------------------
+ 
+PRIOR_A = 0.5        # P(A) - equal prior probability
+PRIOR_B = 0.5        # P(B) - equal prior probability
+X_NEW   = 20         # New student's mark to classify
+ 
+# -------------------------------------------------------
+# SECTION 3: COMPUTE MEAN AND STANDARD DEVIATION
+# -------------------------------------------------------
+ 
+# Mean: average mark of each section
+mean_a = sum(section_a) / len(section_a)
+mean_b = sum(section_b) / len(section_b)
+ 
+# Sample standard deviation (ddof=1)
+n = len(section_a)
+var_a  = sum((x - mean_a) ** 2 for x in section_a) / (n - 1)
+var_b  = sum((x - mean_b) ** 2 for x in section_b) / (n - 1)
+std_a  = math.sqrt(var_a)
+std_b  = math.sqrt(var_b)
+ 
+print("=" * 55)
+print("   GAUSSIAN PARAMETERS")
+print("=" * 55)
+print(f"  Section A — Mean (μ)  : {mean_a:.4f}")
+print(f"  Section A — Std  (σ)  : {std_a:.4f}")
+print(f"  Section A — Var  (σ²) : {var_a:.4f}")
+print()
+print(f"  Section B — Mean (μ)  : {mean_b:.4f}")
+print(f"  Section B — Std  (σ)  : {std_b:.4f}")
+print(f"  Section B — Var  (σ²) : {var_b:.4f}")
+print()
+ 
+# -------------------------------------------------------
+# SECTION 4: GAUSSIAN PDF FUNCTION
+#   P(x|C) = (1 / sqrt(2π σ²)) * exp(-(x-μ)² / 2σ²)
+# -------------------------------------------------------
+ 
+def gaussian_pdf(x, mean, std):
+    """
+    Computes the Gaussian (Normal) probability density
+    for a given observation x, mean, and standard deviation.
+    """
+    coefficient  = 1.0 / (math.sqrt(2 * math.pi) * std)
+    exponent     = -((x - mean) ** 2) / (2 * std ** 2)
+    return coefficient * math.exp(exponent)
+ 
+# -------------------------------------------------------
+# SECTION 5: COMPUTE LIKELIHOODS
+# -------------------------------------------------------
+ 
+likelihood_A = gaussian_pdf(X_NEW, mean_a, std_a)
+likelihood_B = gaussian_pdf(X_NEW, mean_b, std_b)
+ 
+print("=" * 55)
+print("   LIKELIHOOD PROBABILITIES  P(x=20 | Class)")
+print("=" * 55)
+print(f"  P(x=20 | A) = {likelihood_A:.6f}")
+print(f"  P(x=20 | B) = {likelihood_B:.6f}")
+print()
+ 
+# -------------------------------------------------------
+# SECTION 6: APPLY BAYES' THEOREM
+#   P(C|x) = P(x|C) * P(C) / P(x)
+#   P(x)   = P(x|A)*P(A) + P(x|B)*P(B)   [evidence]
+# -------------------------------------------------------
+ 
+# Unnormalized posteriors
+post_A_raw = likelihood_A * PRIOR_A
+post_B_raw = likelihood_B * PRIOR_B
+ 
+# Evidence (normalizing constant)
+evidence   = post_A_raw + post_B_raw
+ 
+# Normalized posterior probabilities
+posterior_A = post_A_raw / evidence
+posterior_B = post_B_raw / evidence
+ 
+print("=" * 55)
+print("   POSTERIOR PROBABILITIES  P(Class | x=20)")
+print("=" * 55)
+print(f"  P(A|x) ∝ P(x|A)*P(A) = {likelihood_A:.6f} * {PRIOR_A} = {post_A_raw:.6f}")
+print(f"  P(B|x) ∝ P(x|B)*P(B) = {likelihood_B:.6f} * {PRIOR_B} = {post_B_raw:.6f}")
+print()
+print(f"  Evidence P(x) = {evidence:.6f}")
+print()
+print(f"  P(A | x=20) = {post_A_raw:.6f} / {evidence:.6f} = {posterior_A:.4f}  ({posterior_A*100:.2f}%)")
+print(f"  P(B | x=20) = {post_B_raw:.6f} / {evidence:.6f} = {posterior_B:.4f}  ({posterior_B*100:.2f}%)")
+print()
+ 
+# -------------------------------------------------------
+# SECTION 7: CLASSIFICATION DECISION
+# -------------------------------------------------------
+ 
+print("=" * 55)
+print("   FINAL CLASSIFICATION RESULT")
+print("=" * 55)
+ 
+if posterior_A > posterior_B:
+    classification = "Section A"
+    confidence     = posterior_A
+else:
+    classification = "Section B"
+    confidence     = posterior_B
+ 
+print(f"  The student with mark 20 is classified as:")
+print(f"  >>> {classification} <<<")
+print(f"  Confidence : {confidence * 100:.2f}%")
+print("=" * 55)
+
+
+
+
+
+//Output
+
+=======================================================
+   GAUSSIAN PARAMETERS
+=======================================================
+  Section A — Mean (μ)  : 15.4000
+  Section A — Std  (σ)  : 3.3866
+  Section A — Var  (σ²) : 11.4694
+
+  Section B — Mean (μ)  : 22.4000
+  Section B — Std  (σ)  : 3.3866
+  Section B — Var  (σ²) : 11.4694
+
+=======================================================
+   LIKELIHOOD PROBABILITIES  P(x=20 | Class)
+=======================================================
+  P(x=20 | A) = 0.046830
+  P(x=20 | B) = 0.091640
+
+=======================================================
+   POSTERIOR PROBABILITIES  P(Class | x=20)
+=======================================================
+  P(A|x) ∝ P(x|A)*P(A) = 0.046830 * 0.5 = 0.023415
+  P(B|x) ∝ P(x|B)*P(B) = 0.091640 * 0.5 = 0.045820
+
+  Evidence P(x) = 0.069235
+
+  P(A | x=20) = 0.023415 / 0.069235 = 0.3382  (33.82%)
+  P(B | x=20) = 0.045820 / 0.069235 = 0.6618  (66.18%)
+
+=======================================================
+   FINAL CLASSIFICATION RESULT
+=======================================================
+  The student with mark 20 is classified as:
+  >>> Section B <<<
+  Confidence : 66.18%
+=======================================================
